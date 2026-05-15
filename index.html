@@ -1,0 +1,1786 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Growland Tarım - Stok & Cari Takip</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-dark: #1E4620;
+    --green-mid: #2D6A30;
+    --green-soft: #4A9150;
+    --green-light: #7BC47F;
+    --green-pale: #E8F5E9;
+    --green-ultra: #F1F8F1;
+    --accent: #F5A623;
+    --accent-red: #D32F2F;
+    --accent-orange: #E65100;
+    --white: #FFFFFF;
+    --gray-100: #F7F8F6;
+    --gray-200: #EAECE8;
+    --gray-300: #D1D5CC;
+    --gray-500: #7A8474;
+    --gray-700: #3D4438;
+    --gray-900: #1A1F18;
+    --sidebar-w: 260px;
+    --shadow-sm: 0 1px 3px rgba(30,70,32,0.08), 0 1px 2px rgba(30,70,32,0.04);
+    --shadow-md: 0 4px 16px rgba(30,70,32,0.10), 0 2px 6px rgba(30,70,32,0.06);
+    --shadow-lg: 0 12px 40px rgba(30,70,32,0.14);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--gray-100);
+    color: var(--gray-900);
+    min-height: 100vh;
+    display: flex;
+    overflow-x: hidden;
+  }
+
+  /* ─── SIDEBAR ─── */
+  #sidebar {
+    width: var(--sidebar-w);
+    background: var(--green-dark);
+    min-height: 100vh;
+    position: fixed;
+    left: 0; top: 0;
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+    box-shadow: 4px 0 24px rgba(0,0,0,0.18);
+  }
+
+  .sidebar-logo {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .logo-icon {
+    width: 42px; height: 42px;
+    background: linear-gradient(135deg, var(--green-soft), var(--green-light));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    margin-bottom: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+
+  .logo-text {
+    color: #fff;
+    font-weight: 800;
+    font-size: 17px;
+    letter-spacing: -0.3px;
+    line-height: 1.2;
+  }
+
+  .logo-sub {
+    color: rgba(255,255,255,0.45);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .nav-section {
+    padding: 12px 12px 0;
+    flex: 1;
+  }
+
+  .nav-label {
+    color: rgba(255,255,255,0.3);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 16px 12px 8px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    color: rgba(255,255,255,0.6);
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.18s ease;
+    margin-bottom: 2px;
+    user-select: none;
+  }
+
+  .nav-item:hover {
+    background: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.9);
+  }
+
+  .nav-item.active {
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .nav-item .nav-icon {
+    width: 32px; height: 32px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+    transition: background 0.18s;
+  }
+
+  .nav-item.active .nav-icon,
+  .nav-item:hover .nav-icon {
+    background: rgba(255,255,255,0.15);
+  }
+
+  .nav-badge {
+    margin-left: auto;
+    background: var(--accent-red);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 20px;
+    min-width: 20px;
+    text-align: center;
+  }
+
+  .sidebar-footer {
+    padding: 16px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.3);
+    font-size: 11px;
+    text-align: center;
+  }
+
+  /* ─── MAIN CONTENT ─── */
+  #main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  .topbar {
+    background: var(--white);
+    border-bottom: 1px solid var(--gray-200);
+    padding: 0 32px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .topbar-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--gray-900);
+    letter-spacing: -0.3px;
+  }
+
+  .topbar-date {
+    font-size: 13px;
+    color: var(--gray-500);
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+  }
+
+  .content {
+    padding: 32px;
+    flex: 1;
+  }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--gray-200);
+  }
+
+  .card-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--gray-200);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--gray-900);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-body { padding: 20px 24px; }
+
+  /* ─── STAT CARDS ─── */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 20px;
+    border: 1px solid var(--gray-200);
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+    transition: box-shadow 0.2s, transform 0.2s;
+    cursor: default;
+  }
+
+  .stat-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+
+  .stat-card.green::before { background: linear-gradient(90deg, var(--green-dark), var(--green-soft)); }
+  .stat-card.blue::before { background: linear-gradient(90deg, #1565C0, #42A5F5); }
+  .stat-card.orange::before { background: linear-gradient(90deg, var(--accent-orange), var(--accent)); }
+  .stat-card.red::before { background: linear-gradient(90deg, var(--accent-red), #EF5350); }
+
+  .stat-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    margin-bottom: 14px;
+  }
+
+  .stat-card.green .stat-icon { background: var(--green-pale); }
+  .stat-card.blue .stat-icon { background: #E3F2FD; }
+  .stat-card.orange .stat-icon { background: #FFF3E0; }
+  .stat-card.red .stat-icon { background: #FFEBEE; }
+
+  .stat-value {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--gray-900);
+    letter-spacing: -0.5px;
+    font-family: 'DM Mono', monospace;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--gray-500);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  /* ─── DASHBOARD GRID ─── */
+  .dash-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+
+  .dash-grid-3 {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+  }
+
+  /* ─── ALERT CARDS ─── */
+  .alert-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 8px;
+    border: 1px solid;
+  }
+
+  .alert-item.critical {
+    background: #FFF5F5;
+    border-color: #FFCDD2;
+  }
+
+  .alert-item.warning {
+    background: #FFFDE7;
+    border-color: #FFF9C4;
+  }
+
+  .alert-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .alert-item.critical .alert-dot { background: var(--accent-red); box-shadow: 0 0 0 3px rgba(211,47,47,0.2); }
+  .alert-item.warning .alert-dot { background: var(--accent-orange); box-shadow: 0 0 0 3px rgba(230,81,0,0.2); }
+
+  .alert-name { font-size: 13px; font-weight: 600; color: var(--gray-900); }
+  .alert-detail { font-size: 12px; color: var(--gray-500); }
+  .alert-badge {
+    margin-left: auto;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: 'DM Mono', monospace;
+  }
+  .alert-item.critical .alert-badge { background: #FFEBEE; color: var(--accent-red); }
+  .alert-item.warning .alert-badge { background: #FFF8E1; color: var(--accent-orange); }
+
+  /* ─── TABLE ─── */
+  .table-wrap { overflow-x: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  thead th {
+    background: var(--gray-100);
+    padding: 10px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gray-500);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--gray-200);
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--gray-200);
+    transition: background 0.12s;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--green-ultra); }
+
+  tbody td {
+    padding: 12px 16px;
+    color: var(--gray-700);
+    vertical-align: middle;
+  }
+
+  .mono { font-family: 'DM Mono', monospace; font-size: 13px; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+
+  .badge-green { background: var(--green-pale); color: var(--green-dark); }
+  .badge-red { background: #FFEBEE; color: var(--accent-red); }
+  .badge-orange { background: #FFF3E0; color: var(--accent-orange); }
+  .badge-blue { background: #E3F2FD; color: #1565C0; }
+  .badge-gray { background: var(--gray-200); color: var(--gray-500); }
+
+  /* ─── FORMS ─── */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  .form-grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .form-full { grid-column: 1 / -1; }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gray-500);
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+
+  input, select, textarea {
+    padding: 10px 14px;
+    border: 1.5px solid var(--gray-300);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: var(--gray-900);
+    background: var(--white);
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+    width: 100%;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--green-soft);
+    box-shadow: 0 0 0 3px rgba(74,145,80,0.12);
+  }
+
+  input::placeholder, textarea::placeholder { color: var(--gray-300); }
+
+  /* ─── BUTTONS ─── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: var(--radius-sm);
+    font-size: 13.5px;
+    font-weight: 700;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn-primary {
+    background: var(--green-dark);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(30,70,32,0.25);
+  }
+
+  .btn-primary:hover {
+    background: var(--green-mid);
+    box-shadow: 0 4px 12px rgba(30,70,32,0.3);
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary {
+    background: var(--gray-100);
+    color: var(--gray-700);
+    border: 1.5px solid var(--gray-300);
+  }
+
+  .btn-secondary:hover { background: var(--gray-200); }
+
+  .btn-success {
+    background: linear-gradient(135deg, var(--green-soft), var(--green-light));
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(74,145,80,0.3);
+  }
+
+  .btn-success:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(74,145,80,0.4);
+  }
+
+  .btn-danger {
+    background: var(--accent-red);
+    color: #fff;
+  }
+
+  .btn-danger:hover {
+    background: #B71C1C;
+    transform: translateY(-1px);
+  }
+
+  .btn-sm { padding: 6px 14px; font-size: 12px; }
+  .btn-icon { padding: 7px; border-radius: 7px; }
+
+  /* ─── SECTION HEADER ─── */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .section-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--gray-900);
+    letter-spacing: -0.4px;
+  }
+
+  .section-sub {
+    font-size: 13px;
+    color: var(--gray-500);
+    margin-top: 2px;
+  }
+
+  /* ─── MODAL ─── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.45);
+    backdrop-filter: blur(4px);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: fadeIn 0.15s ease;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  .modal {
+    background: var(--white);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 580px;
+    box-shadow: var(--shadow-lg);
+    animation: slideUp 0.2s ease;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modal-header {
+    padding: 24px 28px 16px;
+    border-bottom: 1px solid var(--gray-200);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--gray-900);
+  }
+
+  .modal-body { padding: 24px 28px; }
+  .modal-footer {
+    padding: 16px 28px 24px;
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+
+  /* ─── TOAST ─── */
+  .toast-container {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .toast {
+    background: var(--gray-900);
+    color: #fff;
+    padding: 12px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 13.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: var(--shadow-lg);
+    animation: slideUp 0.25s ease;
+    min-width: 260px;
+    max-width: 360px;
+  }
+
+  .toast.success { border-left: 4px solid var(--green-soft); }
+  .toast.error { border-left: 4px solid var(--accent-red); }
+  .toast.warning { border-left: 4px solid var(--accent); }
+
+  /* ─── TRANSACTION LIST ─── */
+  .tx-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--gray-200);
+  }
+
+  .tx-item:last-child { border-bottom: none; }
+
+  .tx-icon {
+    width: 36px; height: 36px;
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .tx-icon.in { background: var(--green-pale); }
+  .tx-icon.out { background: #FFEBEE; }
+  .tx-icon.pay { background: #E3F2FD; }
+
+  .tx-name { font-size: 13.5px; font-weight: 600; color: var(--gray-900); }
+  .tx-date { font-size: 11.5px; color: var(--gray-500); font-family: 'DM Mono', monospace; }
+  .tx-amount { margin-left: auto; font-family: 'DM Mono', monospace; font-size: 14px; font-weight: 700; }
+  .tx-amount.green { color: var(--green-dark); }
+  .tx-amount.red { color: var(--accent-red); }
+  .tx-amount.blue { color: #1565C0; }
+
+  /* ─── PAGE SECTIONS ─── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ─── UTILS ─── */
+  .flex { display: flex; }
+  .items-center { align-items: center; }
+  .gap-2 { gap: 8px; }
+  .gap-3 { gap: 12px; }
+  .gap-4 { gap: 16px; }
+  .mt-4 { margin-top: 16px; }
+  .mt-6 { margin-top: 24px; }
+  .mb-4 { margin-bottom: 16px; }
+  .ml-auto { margin-left: auto; }
+  .text-right { text-align: right; }
+  .font-bold { font-weight: 700; }
+  .text-sm { font-size: 13px; }
+  .text-muted { color: var(--gray-500); }
+  .text-green { color: var(--green-dark); }
+  .text-red { color: var(--accent-red); }
+  .divider { border: none; border-top: 1px solid var(--gray-200); margin: 16px 0; }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--gray-500);
+  }
+
+  .empty-state .empty-icon { font-size: 40px; margin-bottom: 12px; opacity: 0.4; }
+  .empty-state p { font-size: 14px; }
+
+  .sale-product-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto auto;
+    gap: 10px;
+    align-items: end;
+    background: var(--gray-100);
+    padding: 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--gray-200);
+    margin-bottom: 10px;
+  }
+
+  .sale-total-box {
+    background: var(--green-ultra);
+    border: 2px solid var(--green-pale);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-top: 16px;
+  }
+
+  .sale-total-label { font-size: 12px; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.4px; }
+  .sale-total-value { font-size: 28px; font-weight: 800; color: var(--green-dark); font-family: 'DM Mono', monospace; letter-spacing: -0.5px; }
+
+  @media print {
+    #sidebar, .topbar, .btn, .nav-item { display: none !important; }
+    #main { margin-left: 0; }
+    .card { box-shadow: none; border: 1px solid #ddd; }
+  }
+
+  .filter-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .filter-bar input, .filter-bar select {
+    max-width: 220px;
+    font-size: 13px;
+    padding: 8px 12px;
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">🌱</div>
+    <div class="logo-text">Growland Tarım</div>
+    <div class="logo-sub">Stok & Cari Yönetim</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Menü</div>
+    <div class="nav-item active" onclick="showPage('dashboard')">
+      <div class="nav-icon">📊</div> Dashboard
+    </div>
+    <div class="nav-item" onclick="showPage('urunler')">
+      <div class="nav-icon">📦</div> Ürün & Stok
+    </div>
+    <div class="nav-item" onclick="showPage('musteriler')">
+      <div class="nav-icon">👥</div> Müşteri Carileri
+    </div>
+    <div class="nav-item" onclick="showPage('satis')">
+      <div class="nav-icon">🛒</div> Satış Yap
+    </div>
+    <div class="nav-item" onclick="showPage('raporlar')">
+      <div class="nav-icon">📋</div> Raporlar
+    </div>
+  </div>
+  <div class="sidebar-footer">Growland Tarım © 2025</div>
+</nav>
+
+<!-- MAIN -->
+<div id="main">
+  <div class="topbar">
+    <div class="topbar-title" id="pageTitle">📊 Dashboard</div>
+    <div class="topbar-date" id="currentDate"></div>
+  </div>
+
+  <div class="content">
+
+    <!-- ─── DASHBOARD ─── -->
+    <div class="page active" id="page-dashboard">
+      <div class="stat-grid" id="statCards"></div>
+      <div class="dash-grid">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">⚠️ Kritik Stok Uyarıları</div>
+          </div>
+          <div class="card-body" id="criticalAlerts"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">💰 En Çok Borçlu</div>
+          </div>
+          <div class="card-body" id="topDebtors"></div>
+        </div>
+      </div>
+      <div class="card mt-4">
+        <div class="card-header">
+          <div class="card-title">🔄 Son İşlemler</div>
+        </div>
+        <div class="card-body" id="recentTxList"></div>
+      </div>
+    </div>
+
+    <!-- ─── ÜRÜNLER ─── -->
+    <div class="page" id="page-urunler">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Ürün & Stok Yönetimi</div>
+          <div class="section-sub">Tarımsal girdi stoklarınızı yönetin</div>
+        </div>
+        <button class="btn btn-primary" onclick="openProductModal()">+ Yeni Ürün Ekle</button>
+      </div>
+      <div class="filter-bar">
+        <input type="text" id="urunSearch" placeholder="Ürün ara..." oninput="renderProducts()">
+        <select id="urunKategori" onchange="renderProducts()">
+          <option value="">Tüm Kategoriler</option>
+          <option>Gübreler</option>
+          <option>Biyostimülanlar</option>
+          <option>Tohum</option>
+          <option>İlaç</option>
+          <option>Diğer</option>
+        </select>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ürün Adı</th>
+                <th>Kategori</th>
+                <th>Birim</th>
+                <th>Stok</th>
+                <th>Min. Eşik</th>
+                <th>Alış Fiyatı</th>
+                <th>Satış Fiyatı</th>
+                <th>Stok Değeri</th>
+                <th>Durum</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="urunlerBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Stok Giriş Geçmişi -->
+      <div class="card mt-6">
+        <div class="card-header">
+          <div class="card-title">📥 Stok Giriş Geçmişi</div>
+          <button class="btn btn-secondary btn-sm" onclick="openStokGirisModal()">+ Stok Girişi</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Tarih</th><th>Ürün</th><th>Miktar</th><th>Açıklama</th></tr>
+            </thead>
+            <tbody id="stokGirisBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── MÜŞTERİLER ─── -->
+    <div class="page" id="page-musteriler">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Müşteri Carileri</div>
+          <div class="section-sub">Cari hesap ve tahsilat yönetimi</div>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-secondary" onclick="filterDebtors()">Sadece Borçlular</button>
+          <button class="btn btn-primary" onclick="openCustomerModal()">+ Yeni Müşteri</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ad Soyad</th>
+                <th>Telefon</th>
+                <th>Bölge/Adres</th>
+                <th>Toplam Borç</th>
+                <th>Toplam Ödeme</th>
+                <th>Güncel Bakiye</th>
+                <th>Durum</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="musterilerBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tahsilat Geçmişi -->
+      <div class="card mt-6">
+        <div class="card-header">
+          <div class="card-title">💳 Tahsilat Geçmişi</div>
+          <button class="btn btn-secondary btn-sm" onclick="openTahsilatModal()">+ Tahsilat Gir</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Tarih</th><th>Müşteri</th><th>Tutar</th><th>Yöntem</th><th>Açıklama</th></tr>
+            </thead>
+            <tbody id="tahsilatBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── SATIŞ ─── -->
+    <div class="page" id="page-satis">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Satış Yap</div>
+          <div class="section-sub">Müşteriye satış yapın; stok ve cari otomatik güncellenir</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Müşteri Seç *</label>
+              <select id="satisMusteri">
+                <option value="">-- Müşteri Seçin --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Tarih</label>
+              <input type="date" id="satisTarih">
+            </div>
+          </div>
+          <hr class="divider">
+          <div style="font-size:13px; font-weight:700; color:var(--gray-500); text-transform:uppercase; letter-spacing:0.4px; margin-bottom:12px;">Satış Kalemleri</div>
+          <div id="satisKalemleri"></div>
+          <button class="btn btn-secondary btn-sm mt-4" onclick="addSatisRow()">+ Kalem Ekle</button>
+          <div class="sale-total-box mt-4">
+            <div class="flex items-center" style="justify-content:space-between;">
+              <div>
+                <div class="sale-total-label">Toplam Satış Tutarı</div>
+                <div class="sale-total-value" id="satisToplam">₺0,00</div>
+              </div>
+              <button class="btn btn-success" onclick="completeSale()" style="font-size:15px; padding:14px 28px;">✅ Satışı Tamamla</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Son Satışlar -->
+      <div class="card mt-6">
+        <div class="card-header"><div class="card-title">📜 Son Satışlar</div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tarih</th><th>Müşteri</th><th>Ürünler</th><th>Tutar</th></tr></thead>
+            <tbody id="satisGecmisBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── RAPORLAR ─── -->
+    <div class="page" id="page-raporlar">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Raporlar</div>
+          <div class="section-sub">Stok ve cari durum analizleri</div>
+        </div>
+        <button class="btn btn-secondary" onclick="window.print()">🖨️ Yazdır / PDF</button>
+      </div>
+
+      <div class="card mb-4">
+        <div class="card-header">
+          <div class="card-title">📦 Stok Raporu</div>
+          <span class="badge badge-green" id="stokRaporBadge"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Ürün Adı</th><th>Kategori</th><th>Stok</th><th>Birim</th><th>Alış Fiyatı</th><th>Stok Değeri</th><th>Durum</th></tr>
+            </thead>
+            <tbody id="raporStokBody"></tbody>
+            <tfoot>
+              <tr style="background:var(--green-ultra);">
+                <td colspan="5" class="font-bold text-right" style="padding:12px 16px; color:var(--gray-700);">TOPLAM MALİ DEĞER</td>
+                <td class="font-bold mono text-green" style="padding:12px 16px;" id="raporStokToplam"></td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">💰 Cari Bakiye Raporu — En Çok Borçlular</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Sıra</th><th>Müşteri</th><th>Bölge</th><th>Toplam Borç</th><th>Toplam Ödeme</th><th>Net Bakiye</th><th>Durum</th></tr>
+            </thead>
+            <tbody id="raporCariBody"></tbody>
+            <tfoot>
+              <tr style="background:var(--green-ultra);">
+                <td colspan="5" class="font-bold text-right" style="padding:12px 16px; color:var(--gray-700);">TOPLAM ALACAK</td>
+                <td class="font-bold mono text-red" style="padding:12px 16px;" id="raporCariToplam"></td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ─── MODALS ─── -->
+
+<!-- Ürün Modal -->
+<div class="modal-overlay" id="modalProduct" style="display:none">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalProductTitle">Yeni Ürün Ekle</div>
+      <button class="btn btn-secondary btn-sm btn-icon" onclick="closeModal('modalProduct')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="prdId">
+      <div class="form-grid">
+        <div class="form-group form-full">
+          <label>Ürün Adı *</label>
+          <input type="text" id="prdAd" placeholder="ör. Sıvı NPK Gübresi">
+        </div>
+        <div class="form-group">
+          <label>Kategori *</label>
+          <select id="prdKategori">
+            <option>Gübreler</option>
+            <option>Biyostimülanlar</option>
+            <option>Tohum</option>
+            <option>İlaç</option>
+            <option>Diğer</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Birim *</label>
+          <select id="prdBirim">
+            <option>Litre</option>
+            <option>Kg</option>
+            <option>Adet</option>
+            <option>Ton</option>
+            <option>Çuval</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Mevcut Stok Miktarı</label>
+          <input type="number" id="prdStok" placeholder="0" min="0">
+        </div>
+        <div class="form-group">
+          <label>Kritik Eşik (Min. Miktar)</label>
+          <input type="number" id="prdEsik" placeholder="0" min="0">
+        </div>
+        <div class="form-group">
+          <label>Alış Fiyatı (₺)</label>
+          <input type="number" id="prdAlis" placeholder="0.00" min="0" step="0.01">
+        </div>
+        <div class="form-group">
+          <label>Satış Fiyatı (₺)</label>
+          <input type="number" id="prdSatis" placeholder="0.00" min="0" step="0.01">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modalProduct')">İptal</button>
+      <button class="btn btn-primary" onclick="saveProduct()">💾 Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- Stok Giriş Modal -->
+<div class="modal-overlay" id="modalStokGiris" style="display:none">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">📥 Stok Girişi</div>
+      <button class="btn btn-secondary btn-sm btn-icon" onclick="closeModal('modalStokGiris')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group form-full">
+          <label>Ürün Seç *</label>
+          <select id="girisUrun"></select>
+        </div>
+        <div class="form-group">
+          <label>Miktar *</label>
+          <input type="number" id="girisMiktar" placeholder="0" min="0.01" step="0.01">
+        </div>
+        <div class="form-group">
+          <label>Tarih</label>
+          <input type="date" id="girisTarih">
+        </div>
+        <div class="form-group form-full">
+          <label>Açıklama</label>
+          <input type="text" id="girisAciklama" placeholder="Tedarikçi adı, fatura no vb.">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modalStokGiris')">İptal</button>
+      <button class="btn btn-primary" onclick="saveStokGiris()">✅ Girişi Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- Müşteri Modal -->
+<div class="modal-overlay" id="modalCustomer" style="display:none">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Yeni Müşteri Ekle</div>
+      <button class="btn btn-secondary btn-sm btn-icon" onclick="closeModal('modalCustomer')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="cstId">
+      <div class="form-grid">
+        <div class="form-group form-full">
+          <label>Ad Soyad / Firma Adı *</label>
+          <input type="text" id="cstAd" placeholder="ör. Ahmet Yılmaz (Çiftçi)">
+        </div>
+        <div class="form-group">
+          <label>Telefon</label>
+          <input type="tel" id="cstTel" placeholder="05xx xxx xx xx">
+        </div>
+        <div class="form-group">
+          <label>Bölge / Adres</label>
+          <input type="text" id="cstBolge" placeholder="ör. Antalya / Serik">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modalCustomer')">İptal</button>
+      <button class="btn btn-primary" onclick="saveCustomer()">💾 Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- Tahsilat Modal -->
+<div class="modal-overlay" id="modalTahsilat" style="display:none">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">💳 Tahsilat Girişi</div>
+      <button class="btn btn-secondary btn-sm btn-icon" onclick="closeModal('modalTahsilat')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group form-full">
+          <label>Müşteri *</label>
+          <select id="tahMusteri"></select>
+        </div>
+        <div class="form-group">
+          <label>Tutar (₺) *</label>
+          <input type="number" id="tahTutar" placeholder="0.00" min="0.01" step="0.01">
+        </div>
+        <div class="form-group">
+          <label>Ödeme Yöntemi</label>
+          <select id="tahYontem">
+            <option>Nakit</option>
+            <option>Banka Havalesi</option>
+            <option>Çek</option>
+            <option>Senet</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tarih</label>
+          <input type="date" id="tahTarih">
+        </div>
+        <div class="form-group form-full">
+          <label>Açıklama</label>
+          <input type="text" id="tahAciklama" placeholder="Makbuz no vb.">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modalTahsilat')">İptal</button>
+      <button class="btn btn-success" onclick="saveTahsilat()">✅ Tahsilatı Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ═══════════════════════════════════════
+//  DATA LAYER — LocalStorage
+// ═══════════════════════════════════════
+
+const KEYS = { products: 'gl_products', customers: 'gl_customers', transactions: 'gl_transactions', stockMovements: 'gl_stockmov', payments: 'gl_payments', sales: 'gl_sales' };
+
+function load(key) { try { return JSON.parse(localStorage.getItem(key)) || []; } catch { return []; } }
+function save(key, data) { localStorage.setItem(key, JSON.stringify(data)); }
+
+let products = load(KEYS.products);
+let customers = load(KEYS.customers);
+let transactions = load(KEYS.transactions); // unified activity log
+let stockMovements = load(KEYS.stockMovements);
+let payments = load(KEYS.payments);
+let sales = load(KEYS.sales);
+
+// ─── MOCK DATA ─── (only if empty)
+if (products.length === 0) {
+  products = [
+    { id: uid(), ad: 'Sıvı NPK Gübresi (20-20-20)', kategori: 'Gübreler', birim: 'Litre', stok: 450, esik: 50, alis: 28, satis: 42 },
+    { id: uid(), ad: 'Aminoasit Biyostimülan', kategori: 'Biyostimülanlar', birim: 'Litre', stok: 30, esik: 40, alis: 95, satis: 145 },
+    { id: uid(), ad: 'Domates Tohumu F1 Hibrit', kategori: 'Tohum', birim: 'Adet', stok: 1200, esik: 200, alis: 1.8, satis: 3.2 },
+  ];
+  save(KEYS.products, products);
+}
+
+if (customers.length === 0) {
+  customers = [
+    { id: uid(), ad: 'Ahmet Yılmaz (Çiftçi)', tel: '0532 100 2030', bolge: 'Antalya / Serik' },
+    { id: uid(), ad: 'Mustafa Kaya Tarım Ltd.', tel: '0544 200 3040', bolge: 'Mersin / Tarsus' },
+  ];
+  save(KEYS.customers, customers);
+}
+
+// ─── HELPERS ───
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function fmt(n) { return '₺' + Number(n || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function fmtNum(n) { return Number(n || 0).toLocaleString('tr-TR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
+function today() { return new Date().toISOString().slice(0, 10); }
+function fmtDate(d) { if (!d) return '—'; return new Date(d + 'T00:00:00').toLocaleDateString('tr-TR'); }
+
+function getCustomerBalance(cId) {
+  const borç = sales.filter(s => s.musteriId === cId).reduce((a, s) => a + s.tutar, 0);
+  const odeme = payments.filter(p => p.musteriId === cId).reduce((a, p) => a + p.tutar, 0);
+  return { borç, odeme, bakiye: borç - odeme };
+}
+
+function addTransaction(type, desc, amount, icon) {
+  transactions.unshift({ id: uid(), type, desc, amount, icon, tarih: today() });
+  if (transactions.length > 50) transactions = transactions.slice(0, 50);
+  save(KEYS.transactions, transactions);
+}
+
+// ─── TOAST ───
+function toast(msg, type = 'success') {
+  const icons = { success: '✅', error: '❌', warning: '⚠️' };
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${icons[type]}</span> ${msg}`;
+  document.getElementById('toastContainer').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+// ─── MODALS ───
+function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+// ─── NAVIGATION ───
+let debtorFilter = false;
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  const navItems = document.querySelectorAll('.nav-item');
+  const idx = { dashboard: 0, urunler: 1, musteriler: 2, satis: 3, raporlar: 4 };
+  navItems[idx[page]].classList.add('active');
+  const titles = { dashboard: '📊 Dashboard', urunler: '📦 Ürün & Stok Yönetimi', musteriler: '👥 Müşteri Carileri', satis: '🛒 Satış Yap', raporlar: '📋 Raporlar' };
+  document.getElementById('pageTitle').textContent = titles[page];
+  debtorFilter = false;
+  renderPage(page);
+}
+
+function renderPage(page) {
+  if (page === 'dashboard') renderDashboard();
+  else if (page === 'urunler') { renderProducts(); renderStokGiris(); }
+  else if (page === 'musteriler') { renderCustomers(); renderPayments(); }
+  else if (page === 'satis') { renderSatisForm(); renderSatisGecmis(); }
+  else if (page === 'raporlar') renderRaporlar();
+}
+
+// ═══════════════════════════════════════
+//  DASHBOARD
+// ═══════════════════════════════════════
+function renderDashboard() {
+  const totalStok = products.length;
+  const stokDeger = products.reduce((a, p) => a + p.stok * p.alis, 0);
+  const kritikSayi = products.filter(p => p.stok <= p.esik).length;
+  const totalAlacak = customers.reduce((a, c) => { const b = getCustomerBalance(c.id); return a + Math.max(0, b.bakiye); }, 0);
+
+  document.getElementById('statCards').innerHTML = `
+    <div class="stat-card green">
+      <div class="stat-icon">📦</div>
+      <div class="stat-value">${totalStok}</div>
+      <div class="stat-label">Toplam Ürün Çeşidi</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-icon">💰</div>
+      <div class="stat-value" style="font-size:20px">${fmt(stokDeger)}</div>
+      <div class="stat-label">Toplam Stok Değeri</div>
+    </div>
+    <div class="stat-card orange">
+      <div class="stat-icon">👥</div>
+      <div class="stat-value" style="font-size:20px">${fmt(totalAlacak)}</div>
+      <div class="stat-label">Toplam Alacak</div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-icon">⚠️</div>
+      <div class="stat-value">${kritikSayi}</div>
+      <div class="stat-label">Kritik Stok Ürün</div>
+    </div>
+  `;
+
+  // Critical Alerts
+  const critProd = products.filter(p => p.stok <= p.esik);
+  const alertEl = document.getElementById('criticalAlerts');
+  if (critProd.length === 0) {
+    alertEl.innerHTML = '<div class="empty-state"><div class="empty-icon">✅</div><p>Tüm ürünler yeterli stok seviyesinde</p></div>';
+  } else {
+    alertEl.innerHTML = critProd.map(p => {
+      const type = p.stok === 0 ? 'critical' : 'warning';
+      return `<div class="alert-item ${type}">
+        <div class="alert-dot"></div>
+        <div>
+          <div class="alert-name">${p.ad}</div>
+          <div class="alert-detail">${p.kategori} · Min: ${p.esik} ${p.birim}</div>
+        </div>
+        <div class="alert-badge">${fmtNum(p.stok)} ${p.birim}</div>
+      </div>`;
+    }).join('');
+  }
+
+  // Top Debtors
+  const debtors = customers.map(c => ({ ...c, ...getCustomerBalance(c.id) })).filter(c => c.bakiye > 0).sort((a, b) => b.bakiye - a.bakiye).slice(0, 5);
+  document.getElementById('topDebtors').innerHTML = debtors.length === 0
+    ? '<div class="empty-state"><div class="empty-icon">🎉</div><p>Borçlu müşteri yok</p></div>'
+    : debtors.map((c, i) => `
+      <div class="alert-item warning" style="border-color:var(--gray-200); background:var(--gray-100);">
+        <div style="background:var(--green-dark); color:#fff; border-radius:6px; width:24px; height:24px; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; flex-shrink:0;">${i + 1}</div>
+        <div>
+          <div class="alert-name">${c.ad}</div>
+          <div class="alert-detail">${c.bolge || '—'}</div>
+        </div>
+        <div class="alert-badge" style="background:#FFEBEE; color:var(--accent-red);">${fmt(c.bakiye)}</div>
+      </div>`).join('');
+
+  // Recent transactions
+  const txEl = document.getElementById('recentTxList');
+  const recentTx = transactions.slice(0, 8);
+  if (recentTx.length === 0) {
+    txEl.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div><p>Henüz işlem kaydı yok</p></div>';
+  } else {
+    txEl.innerHTML = recentTx.map(tx => `
+      <div class="tx-item">
+        <div class="tx-icon ${tx.type}">${tx.icon}</div>
+        <div>
+          <div class="tx-name">${tx.desc}</div>
+          <div class="tx-date">${fmtDate(tx.tarih)}</div>
+        </div>
+        <div class="tx-amount ${tx.type === 'in' ? 'green' : tx.type === 'pay' ? 'blue' : 'red'}">${tx.amount ? fmt(tx.amount) : ''}</div>
+      </div>`).join('');
+  }
+}
+
+// ═══════════════════════════════════════
+//  ÜRÜNLER
+// ═══════════════════════════════════════
+function renderProducts() {
+  const search = document.getElementById('urunSearch')?.value.toLowerCase() || '';
+  const kat = document.getElementById('urunKategori')?.value || '';
+  const filtered = products.filter(p =>
+    (!search || p.ad.toLowerCase().includes(search)) &&
+    (!kat || p.kategori === kat)
+  );
+  const tbody = document.getElementById('urunlerBody');
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="10"><div class="empty-state"><div class="empty-icon">📦</div><p>Ürün bulunamadı</p></div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = filtered.map(p => {
+    const durum = p.stok === 0 ? 'badge-red' : p.stok <= p.esik ? 'badge-orange' : 'badge-green';
+    const durumText = p.stok === 0 ? 'Tükendi' : p.stok <= p.esik ? 'Kritik' : 'Normal';
+    return `<tr>
+      <td style="font-weight:600; color:var(--gray-900)">${p.ad}</td>
+      <td><span class="badge badge-blue">${p.kategori}</span></td>
+      <td>${p.birim}</td>
+      <td class="mono">${fmtNum(p.stok)}</td>
+      <td class="mono text-muted">${fmtNum(p.esik)}</td>
+      <td class="mono">${fmt(p.alis)}</td>
+      <td class="mono">${fmt(p.satis)}</td>
+      <td class="mono text-green font-bold">${fmt(p.stok * p.alis)}</td>
+      <td><span class="badge ${durum}">${durumText}</span></td>
+      <td>
+        <div class="flex gap-2">
+          <button class="btn btn-secondary btn-sm btn-icon" onclick="editProduct('${p.id}')" title="Düzenle">✏️</button>
+          <button class="btn btn-danger btn-sm btn-icon" onclick="deleteProduct('${p.id}')" title="Sil">🗑️</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function openProductModal(id = null) {
+  document.getElementById('prdId').value = '';
+  document.getElementById('prdAd').value = '';
+  document.getElementById('prdKategori').value = 'Gübreler';
+  document.getElementById('prdBirim').value = 'Litre';
+  document.getElementById('prdStok').value = '';
+  document.getElementById('prdEsik').value = '';
+  document.getElementById('prdAlis').value = '';
+  document.getElementById('prdSatis').value = '';
+  document.getElementById('modalProductTitle').textContent = 'Yeni Ürün Ekle';
+  openModal('modalProduct');
+}
+
+function editProduct(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('prdId').value = p.id;
+  document.getElementById('prdAd').value = p.ad;
+  document.getElementById('prdKategori').value = p.kategori;
+  document.getElementById('prdBirim').value = p.birim;
+  document.getElementById('prdStok').value = p.stok;
+  document.getElementById('prdEsik').value = p.esik;
+  document.getElementById('prdAlis').value = p.alis;
+  document.getElementById('prdSatis').value = p.satis;
+  document.getElementById('modalProductTitle').textContent = 'Ürünü Düzenle';
+  openModal('modalProduct');
+}
+
+function saveProduct() {
+  const ad = document.getElementById('prdAd').value.trim();
+  if (!ad) { toast('Ürün adı zorunludur!', 'error'); return; }
+  const id = document.getElementById('prdId').value;
+  const data = {
+    id: id || uid(),
+    ad,
+    kategori: document.getElementById('prdKategori').value,
+    birim: document.getElementById('prdBirim').value,
+    stok: parseFloat(document.getElementById('prdStok').value) || 0,
+    esik: parseFloat(document.getElementById('prdEsik').value) || 0,
+    alis: parseFloat(document.getElementById('prdAlis').value) || 0,
+    satis: parseFloat(document.getElementById('prdSatis').value) || 0,
+  };
+  if (id) {
+    const idx = products.findIndex(x => x.id === id);
+    products[idx] = data;
+    toast('Ürün güncellendi');
+  } else {
+    products.push(data);
+    toast('Ürün eklendi ✅');
+  }
+  save(KEYS.products, products);
+  closeModal('modalProduct');
+  renderProducts();
+}
+
+function deleteProduct(id) {
+  if (!confirm('Bu ürünü silmek istediğinizden emin misiniz?')) return;
+  products = products.filter(p => p.id !== id);
+  save(KEYS.products, products);
+  renderProducts();
+  toast('Ürün silindi', 'warning');
+}
+
+function openStokGirisModal() {
+  const sel = document.getElementById('girisUrun');
+  sel.innerHTML = products.map(p => `<option value="${p.id}">${p.ad} (${fmtNum(p.stok)} ${p.birim})</option>`).join('');
+  document.getElementById('girisMiktar').value = '';
+  document.getElementById('girisTarih').value = today();
+  document.getElementById('girisAciklama').value = '';
+  openModal('modalStokGiris');
+}
+
+function saveStokGiris() {
+  const pId = document.getElementById('girisUrun').value;
+  const miktar = parseFloat(document.getElementById('girisMiktar').value);
+  if (!pId || !miktar || miktar <= 0) { toast('Ürün ve geçerli miktar zorunludur!', 'error'); return; }
+  const p = products.find(x => x.id === pId);
+  p.stok += miktar;
+  save(KEYS.products, products);
+  const mv = {
+    id: uid(), urunId: pId, urunAd: p.ad, miktar,
+    tarih: document.getElementById('girisTarih').value || today(),
+    aciklama: document.getElementById('girisAciklama').value
+  };
+  stockMovements.unshift(mv);
+  save(KEYS.stockMovements, stockMovements);
+  addTransaction('in', `Stok girişi: ${p.ad} (+${fmtNum(miktar)} ${p.birim})`, miktar * p.alis, '📥');
+  closeModal('modalStokGiris');
+  renderProducts();
+  renderStokGiris();
+  toast(`${fmtNum(miktar)} ${p.birim} stok eklendi ✅`);
+}
+
+function renderStokGiris() {
+  const tbody = document.getElementById('stokGirisBody');
+  if (stockMovements.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4"><div class="empty-state"><div class="empty-icon">📥</div><p>Stok giriş kaydı yok</p></div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = stockMovements.map(m => `
+    <tr>
+      <td class="mono text-muted">${fmtDate(m.tarih)}</td>
+      <td style="font-weight:600">${m.urunAd}</td>
+      <td><span class="badge badge-green">+${fmtNum(m.miktar)}</span></td>
+      <td class="text-muted">${m.aciklama || '—'}</td>
+    </tr>`).join('');
+}
+
+// ═══════════════════════════════════════
+//  MÜŞTERİLER
+// ═══════════════════════════════════════
+function renderCustomers() {
+  const tbody = document.getElementById('musterilerBody');
+  let list = customers.map(c => ({ ...c, ...getCustomerBalance(c.id) }));
+  if (debtorFilter) list = list.filter(c => c.bakiye > 0);
+  list.sort((a, b) => b.bakiye - a.bakiye);
+  if (list.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">👥</div><p>Müşteri bulunamadı</p></div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = list.map(c => {
+    const durum = c.bakiye > 0 ? 'badge-red' : c.bakiye < 0 ? 'badge-blue' : 'badge-green';
+    const durumText = c.bakiye > 0 ? 'Borçlu' : c.bakiye < 0 ? 'Alacaklı' : 'Kapalı';
+    return `<tr>
+      <td style="font-weight:600; color:var(--gray-900)">${c.ad}</td>
+      <td class="mono text-muted">${c.tel || '—'}</td>
+      <td class="text-muted">${c.bolge || '—'}</td>
+      <td class="mono">${fmt(c.borç)}</td>
+      <td class="mono text-green">${fmt(c.odeme)}</td>
+      <td class="mono font-bold ${c.bakiye > 0 ? 'text-red' : ''}">${fmt(c.bakiye)}</td>
+      <td><span class="badge ${durum}">${durumText}</span></td>
+      <td>
+        <div class="flex gap-2">
+          <button class="btn btn-secondary btn-sm" onclick="openTahsilatModal('${c.id}')">💳 Tahsilat</button>
+          <button class="btn btn-danger btn-sm btn-icon" onclick="deleteCustomer('${c.id}')">🗑️</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function filterDebtors() {
+  debtorFilter = !debtorFilter;
+  renderCustomers();
+}
+
+function openCustomerModal() {
+  document.getElementById('cstId').value = '';
+  document.getElementById('cstAd').value = '';
+  document.getElementById('cstTel').value = '';
+  document.getElementById('cstBolge').value = '';
+  openModal('modalCustomer');
+}
+
+function saveCustomer() {
+  const ad = document.getElementById('cstAd').value.trim();
+  if (!ad) { toast('Müşteri adı zorunludur!', 'error'); return; }
+  const data = {
+    id: document.getElementById('cstId').value || uid(),
+    ad, tel: document.getElementById('cstTel').value, bolge: document.getElementById('cstBolge').value
+  };
+  const idx = customers.findIndex(c => c.id === data.id);
+  if (idx >= 0) customers[idx] = data; else customers.push(data);
+  save(KEYS.customers, customers);
+  closeModal('modalCustomer');
+  renderCustomers();
+  toast('Müşteri kaydedildi ✅');
+}
+
+function deleteCustomer(id) {
+  if (!confirm('Bu müşteriyi silmek istediğinizden emin misiniz?')) return;
+  customers = customers.filter(c => c.id !== id);
+  save(KEYS.customers, customers);
+  renderCustomers();
+  toast('Müşteri silindi', 'warning');
+}
+
+function openTahsilatModal(musteriId = null) {
+  const sel = document.getElementById('tahMusteri');
+  sel.innerHTML = customers.map(c => `<option value="${c.id}" ${c.id === musteriId ? 'selected' : ''}>${c.ad}</option>`).join('');
+  document.getElementById('tahTutar').value = '';
+  document.getElementById('tahYontem').value = 'Nakit';
+  document.getElementById('tahTarih').value = today();
+  document.getElementById('tahAciklama').value = '';
+  openModal('modalTahsilat');
+}
+
+function saveTahsilat() {
+  const mId = document.getElementById('tahMusteri').value;
+  const tutar = parseFloat(document.getElementById('tahTutar').value);
+  if (!mId || !tutar || tutar <= 0) { toast('Müşteri ve geçerli tutar zorunludur!', 'error'); return; }
+  const c = customers.find(x => x.id === mId);
+  const pmt = {
+    id: uid(), musteriId: mId, musteriAd: c.ad, tutar,
+    yontem: document.getElementById('tahYontem').value,
+    tarih: document.getElementById('tahTarih').value || today(),
+    aciklama: document.getElementById('tahAciklama').value
+  };
+  payments.unshift(pmt);
+  save(KEYS.payments, payments);
+  addTransaction('pay', `Tahsilat: ${c.ad}`, tutar, '💳');
+  closeModal('modalTahsilat');
+  renderCustomers();
+  renderPayments();
+  toast(`${fmt(tutar)} tahsilat kaydedildi ✅`);
+}
+
+function renderPayments() {
+  const tbody = document.getElementById('tahsilatBody');
+  if (payments.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><div class="empty-icon">💳</div><p>Tahsilat kaydı yok</p></div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = payments.map(p => `
+    <tr>
+      <td class="mono text-muted">${fmtDate(p.tarih)}</td>
+      <td style="font-weight:600">${p.musteriAd}</td>
+      <td class="mono text-green font-bold">${fmt(p.tutar)}</td>
+      <td><span class="badge badge-blue">${p.yontem}</span></td>
+      <td class="text-muted">${p.aciklama || '—'}</td>
+    </tr>`).join('');
+}
+
+// ═══════════════════════════════════════
+//  SATIŞ
+// ═══════════════════════════════════════
+let satisKalemler = [];
+
+function renderSatisForm() {
+  const sel = document.getElementById('satisMusteri');
+  sel.innerHTML = '<option value="">-- Müşteri Seçin --</option>' + customers.map(c => `<option value="${c.id}">${c.ad}</option>`).join('');
+  document.getElementById('satisTarih').value = today();
+  satisKalemler = [];
+  renderSatisKalemler();
+}
+
+function addSatisRow() {
+  satisKalemler.push({ id: uid(), urunId: '', miktar: 1 });
+  renderSatisKalemler();
+}
+
+function removeSatisRow(id) {
+  satisKalemler = satisKalemler.filter(k => k.id !== id);
+  renderSatisKalemler();
+}
+
+function renderSatisKalemler() {
+  const el = document.getElementById('satisKalemleri');
+  if (satisKalemler.length === 0) {
+    el.innerHTML = '<div class="text-muted text-sm" style="padding:12px 0">Kalem eklemek için aşağıdaki butonu kullanın.</div>';
+    document.getElementById('satisToplam').textContent = '₺0,00';
+    return;
+  }
+  el.innerHTML = satisKalemler.map(k => {
+    const p = products.find(x => x.id === k.urunId);
+    const sat = p ? p.satis * k.miktar : 0;
+    return `<div class="sale-product-row">
+      <div class="form-group">
+        <label>Ürün</label>
+        <select onchange="updateSatisRow('${k.id}', 'urunId', this.value)">
+          <option value="">Seçin...</option>
+          ${products.map(pr => `<option value="${pr.id}" ${pr.id === k.urunId ? 'selected' : ''}>${pr.ad} (${fmtNum(pr.stok)} ${pr.birim})</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Miktar${p ? ' (Max: ' + fmtNum(p.stok) + ' ' + p.birim + ')' : ''}</label>
+        <input type="number" value="${k.miktar}" min="0.01" step="0.01" onchange="updateSatisRow('${k.id}', 'miktar', this.value)">
+      </div>
+      <div class="form-group">
+        <label>Tutar</label>
+        <input type="text" value="${fmt(sat)}" readonly style="background:var(--green-ultra); color:var(--green-dark); font-weight:700;">
+      </div>
+      <button class="btn btn-danger btn-sm btn-icon" onclick="removeSatisRow('${k.id}')">✕</button>
+    </div>`;
+  }).join('');
+  calcSatisTotal();
+}
+
+function updateSatisRow(id, field, val) {
+  const k = satisKalemler.find(x => x.id === id);
+  if (!k) return;
+  k[field] = field === 'miktar' ? parseFloat(val) || 0 : val;
+  renderSatisKalemler();
+}
+
+function calcSatisTotal() {
+  const total = satisKalemler.reduce((a, k) => {
+    const p = products.find(x => x.id === k.urunId);
+    return a + (p ? p.satis * k.miktar : 0);
+  }, 0);
+  document.getElementById('satisToplam').textContent = fmt(total);
+  return total;
+}
+
+function completeSale() {
+  const mId = document.getElementById('satisMusteri').value;
+  if (!mId) { toast('Lütfen müşteri seçin!', 'error'); return; }
+  if (satisKalemler.length === 0) { toast('En az bir ürün kalemi ekleyin!', 'error'); return; }
+
+  // Validation
+  for (const k of satisKalemler) {
+    if (!k.urunId) { toast('Tüm kalemlerde ürün seçili olmalı!', 'error'); return; }
+    const p = products.find(x => x.id === k.urunId);
+    if (!p) { toast('Geçersiz ürün!', 'error'); return; }
+    if (k.miktar <= 0) { toast('Miktar 0\'dan büyük olmalı!', 'error'); return; }
+    if (k.miktar > p.stok) { toast(`${p.ad} için stok yetersiz! Mevcut: ${fmtNum(p.stok)} ${p.birim}`, 'error'); return; }
+  }
+
+  const musteri = customers.find(c => c.id === mId);
+  const tarih = document.getElementById('satisTarih').value || today();
+  const tutar = calcSatisTotal();
+  const kalemAcik = satisKalemler.map(k => {
+    const p = products.find(x => x.id === k.urunId);
+    return `${p.ad} x${fmtNum(k.miktar)}`;
+  }).join(', ');
+
+  // a) Stok Düş
+  satisKalemler.forEach(k => {
+    const p = products.find(x => x.id === k.urunId);
+    p.stok -= k.miktar;
+  });
+  save(KEYS.products, products);
+
+  // b) Cari Borç Ekle
+  const saleRec = {
+    id: uid(), musteriId: mId, musteriAd: musteri.ad, kalemler: [...satisKalemler], tutar, tarih, kalemAcik
+  };
+  sales.unshift(saleRec);
+  save(KEYS.sales, sales);
+
+  addTransaction('out', `Satış: ${musteri.ad} — ${kalemAcik}`, tutar, '🛒');
+
+  toast(`${fmt(tutar)} satış tamamlandı! Cari güncellendi.`, 'success');
+  renderSatisForm();
+  renderSatisGecmis();
+}
+
+function renderSatisGecmis() {
+  const tbody = document.getElementById('satisGecmisBody');
+  if (sales.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4"><div class="empty-state"><div class="empty-icon">🛒</div><p>Satış kaydı yok</p></div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = sales.map(s => `
+    <tr>
+      <td class="mono text-muted">${fmtDate(s.tarih)}</td>
+      <td style="font-weight:600">${s.musteriAd}</td>
+      <td class="text-muted text-sm">${s.kalemAcik}</td>
+      <td class="mono font-bold text-red">${fmt(s.tutar)}</td>
+    </tr>`).join('');
+}
+
+// ═══════════════════════════════════════
+//  RAPORLAR
+// ═══════════════════════════════════════
+function renderRaporlar() {
+  // Stok Raporu
+  const sorted = [...products].sort((a, b) => (b.stok * b.alis) - (a.stok * a.alis));
+  const toplam = sorted.reduce((a, p) => a + p.stok * p.alis, 0);
+  document.getElementById('stokRaporBadge').textContent = `${sorted.length} ürün`;
+  document.getElementById('raporStokBody').innerHTML = sorted.map(p => {
+    const durum = p.stok === 0 ? 'badge-red' : p.stok <= p.esik ? 'badge-orange' : 'badge-green';
+    const durumText = p.stok === 0 ? 'Tükendi' : p.stok <= p.esik ? 'Kritik' : 'Normal';
+    return `<tr>
+      <td style="font-weight:600">${p.ad}</td>
+      <td><span class="badge badge-blue">${p.kategori}</span></td>
+      <td class="mono">${fmtNum(p.stok)}</td>
+      <td>${p.birim}</td>
+      <td class="mono">${fmt(p.alis)}</td>
+      <td class="mono font-bold text-green">${fmt(p.stok * p.alis)}</td>
+      <td><span class="badge ${durum}">${durumText}</span></td>
+    </tr>`;
+  }).join('');
+  document.getElementById('raporStokToplam').textContent = fmt(toplam);
+
+  // Cari Raporu
+  const cariList = customers.map(c => ({ ...c, ...getCustomerBalance(c.id) })).filter(c => c.bakiye !== 0 || c.borç > 0).sort((a, b) => b.bakiye - a.bakiye);
+  const totalAlacak = cariList.reduce((a, c) => a + Math.max(0, c.bakiye), 0);
+  document.getElementById('raporCariBody').innerHTML = cariList.length === 0
+    ? '<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">👥</div><p>Bakiyeli müşteri yok</p></div></td></tr>'
+    : cariList.map((c, i) => `<tr>
+      <td style="font-weight:800; color:var(--green-dark);">${i + 1}</td>
+      <td style="font-weight:600">${c.ad}</td>
+      <td class="text-muted">${c.bolge || '—'}</td>
+      <td class="mono">${fmt(c.borç)}</td>
+      <td class="mono text-green">${fmt(c.odeme)}</td>
+      <td class="mono font-bold ${c.bakiye > 0 ? 'text-red' : 'text-green'}">${fmt(Math.abs(c.bakiye))}</td>
+      <td><span class="badge ${c.bakiye > 0 ? 'badge-red' : 'badge-green'}">${c.bakiye > 0 ? 'Borçlu' : 'Alacaklı'}</span></td>
+    </tr>`).join('');
+  document.getElementById('raporCariToplam').textContent = fmt(totalAlacak);
+}
+
+// ─── DATE ───
+function setDate() {
+  document.getElementById('currentDate').textContent = new Date().toLocaleDateString('tr-TR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+}
+
+// ─── INIT ───
+setDate();
+showPage('dashboard');
+</script>
+</body>
+</html>
