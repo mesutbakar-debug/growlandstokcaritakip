@@ -45,16 +45,16 @@
   <script type="text/babel">
     const { useState, useEffect, createContext, useContext } = React;
 
-    // Initial Stock Data
+    // Initial Stock Data - Growland Tarım Ürünleri
     const initialStockData = [
-      { id: 1, code: 'URE-001', name: 'Üre Gübre', category: 'Gübre', unit: 'Ton', quantity: 150, criticalLevel: 50, purchasePrice: 12000, salePrice: 15000 },
-      { id: 2, code: 'DAP-001', name: 'DAP Gübre', category: 'Gübre', unit: 'Ton', quantity: 80, criticalLevel: 30, purchasePrice: 18000, salePrice: 22000 },
-      { id: 3, code: 'NPK-001', name: 'NPK 15-15-15', category: 'Gübre', unit: 'Ton', quantity: 120, criticalLevel: 40, purchasePrice: 14000, salePrice: 17500 },
-      { id: 4, code: 'HRB-001', name: 'Glifosat Herbisit', category: 'İlaç', unit: 'Litre', quantity: 500, criticalLevel: 100, purchasePrice: 250, salePrice: 350 },
-      { id: 5, code: 'FNG-001', name: 'Fungusit Pro', category: 'İlaç', unit: 'Litre', quantity: 45, criticalLevel: 50, purchasePrice: 400, salePrice: 550 },
-      { id: 6, code: 'BUG-001', name: 'Buğday Tohumu', category: 'Tohum', unit: 'Kg', quantity: 5000, criticalLevel: 1000, purchasePrice: 15, salePrice: 22 },
-      { id: 7, code: 'MIS-001', name: 'Mısır Tohumu', category: 'Tohum', unit: 'Kg', quantity: 3000, criticalLevel: 800, purchasePrice: 45, salePrice: 65 },
-      { id: 8, code: 'AYC-001', name: 'Ayçiçeği Tohumu', category: 'Tohum', unit: 'Kg', quantity: 2500, criticalLevel: 600, purchasePrice: 55, salePrice: 80 },
+      { id: 1, code: 'BLK-001', name: 'BLACKSTAR 3.78 LT', category: 'Biyostimülanlar', unit: 'Adet', quantity: 920, criticalLevel: 50, purchasePrice: 1500, salePrice: 1950 },
+      { id: 2, code: 'FGC-001', name: 'FUEGO COPPER 1 LT', category: 'Biyostimülanlar', unit: 'Litre', quantity: 900, criticalLevel: 50, purchasePrice: 700, salePrice: 900 },
+      { id: 3, code: 'NCP-001', name: 'NACCOPER 1 LT', category: 'Diğer', unit: 'Litre', quantity: 480, criticalLevel: 50, purchasePrice: 950, salePrice: 1200 },
+      { id: 4, code: 'NCS-001', name: 'NACCOSAN 1 LT', category: 'Diğer', unit: 'Litre', quantity: 288, criticalLevel: 40, purchasePrice: 1000, salePrice: 1300 },
+      { id: 5, code: 'NCS-002', name: 'NACCOSAN 3.78 LT', category: 'Diğer', unit: 'Adet', quantity: 648, criticalLevel: 40, purchasePrice: 3500, salePrice: 4500 },
+      { id: 6, code: 'NTB-001', name: 'NUTRABOR 1 KG', category: 'Gübreler', unit: 'Kg', quantity: 1980, criticalLevel: 50, purchasePrice: 900, salePrice: 1150 },
+      { id: 7, code: 'NTZ-001', name: 'NUTRAZORB 1 KG', category: 'Gübreler', unit: 'Kg', quantity: 2280, criticalLevel: 50, purchasePrice: 800, salePrice: 1000 },
+      { id: 8, code: 'SWE-001', name: 'SEAWEED EXTRACT 3.78 LT', category: 'Biyostimülanlar', unit: 'Adet', quantity: 184, criticalLevel: 40, purchasePrice: 3200, salePrice: 4000 },
     ];
 
     // Initial Customer Data
@@ -322,7 +322,7 @@
       const [sortBy, setSortBy] = useState('name');
       const [showModal, setShowModal] = useState(false);
       const [editingItem, setEditingItem] = useState(null);
-      const [formData, setFormData] = useState({ code: '', name: '', category: 'Gübre', unit: 'Ton', quantity: 0, criticalLevel: 0, purchasePrice: 0, salePrice: 0 });
+      const [formData, setFormData] = useState({ code: '', name: '', category: 'Biyostimülanlar', unit: 'Adet', quantity: 0, criticalLevel: 0, purchasePrice: 0, salePrice: 0 });
 
       const filteredStock = stock
         .filter(s => s.name.toLowerCase().includes(search.toLowerCase()) || s.code.toLowerCase().includes(search.toLowerCase()))
@@ -338,7 +338,7 @@
         }
         setShowModal(false);
         setEditingItem(null);
-        setFormData({ code: '', name: '', category: 'Gübre', unit: 'Ton', quantity: 0, criticalLevel: 0, purchasePrice: 0, salePrice: 0 });
+        setFormData({ code: '', name: '', category: 'Biyostimülanlar', unit: 'Adet', quantity: 0, criticalLevel: 0, purchasePrice: 0, salePrice: 0 });
       };
 
       const handleEdit = (item) => {
@@ -351,7 +351,7 @@
         <div className="fade-in">
           <div className="flex justify-between items-center mb-6">
             <h2 className="text-2xl font-bold text-text-primary">Stok Yönetimi</h2>
-            <Button onClick={() => { setEditingItem(null); setFormData({ code: '', name: '', category: 'Gübre', unit: 'Ton', quantity: 0, criticalLevel: 0, purchasePrice: 0, salePrice: 0 }); setShowModal(true); }}>
+            <Button onClick={() => { setEditingItem(null); setFormData({ code: '', name: '', category: 'Biyostimülanlar', unit: 'Adet', quantity: 0, criticalLevel: 0, purchasePrice: 0, salePrice: 0 }); setShowModal(true); }}>
               <Icon name="plus" size={18} /> Yeni Ürün
             </Button>
           </div>
@@ -443,15 +443,14 @@
                   <Input label="Ürün Kodu" value={formData.code} onChange={(e) => setFormData({...formData, code: e.target.value})} />
                   <Input label="Ürün Adı" value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} />
                   <Select label="Kategori" value={formData.category} onChange={(e) => setFormData({...formData, category: e.target.value})} options={[
-                    { value: 'Gübre', label: 'Gübre' },
-                    { value: 'İlaç', label: 'İlaç' },
-                    { value: 'Tohum', label: 'Tohum' },
+                    { value: 'Biyostimülanlar', label: 'Biyostimülanlar' },
+                    { value: 'Gübreler', label: 'Gübreler' },
+                    { value: 'Diğer', label: 'Diğer' },
                   ]} />
                   <Select label="Birim" value={formData.unit} onChange={(e) => setFormData({...formData, unit: e.target.value})} options={[
-                    { value: 'Ton', label: 'Ton' },
-                    { value: 'Kg', label: 'Kg' },
-                    { value: 'Litre', label: 'Litre' },
                     { value: 'Adet', label: 'Adet' },
+                    { value: 'Litre', label: 'Litre' },
+                    { value: 'Kg', label: 'Kg' },
                   ]} />
                   <Input label="Miktar" type="number" value={formData.quantity} onChange={(e) => setFormData({...formData, quantity: Number(e.target.value)})} />
                   <Input label="Kritik Seviye" type="number" value={formData.criticalLevel} onChange={(e) => setFormData({...formData, criticalLevel: Number(e.target.value)})} />
